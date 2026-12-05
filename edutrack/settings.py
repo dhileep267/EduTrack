@@ -35,7 +35,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "student_management_system.urls"
+ROOT_URLCONF = "edutrack.urls"
 
 TEMPLATES = [
     {
@@ -51,8 +51,7 @@ TEMPLATES = [
         },
     },
 ]
-
-WSGI_APPLICATION = "student_management_system.wsgi.application"
+WSGI_APPLICATION = "edutrack.wsgi.application"
 
 DATABASES = {
     "default": dj_database_url.config(
