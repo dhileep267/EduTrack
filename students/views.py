@@ -30,10 +30,7 @@ def web_login(request):
     if request.user.is_authenticated:
         logout(request)
 
-    return render(
-        request,
-        "students/login.html"
-    )
+    return render(request, "students/login.html")
 
 def staff_login(request):
 
@@ -64,15 +61,9 @@ def staff_login(request):
             login(request, user)
             return redirect("web_dashboard")
 
-        messages.error(
-            request,
-            "Invalid staff username or password."
-        )
+        messages.error(request, "Invalid staff username or password.")
 
-    return render(
-        request,
-        "students/staff_login.html"
-    )
+    return render( request,"students/staff_login.html")
 
 
 def student_login(request):
@@ -693,24 +684,18 @@ from .models import Attendance, Student
 def attendance_page(request):
 
     if not request.user.is_staff:
-        messages.error(
-            request,
-            "Only staff members can access attendance."
-        )
+        messages.error(request,"Only staff members can access attendance.")
         return redirect("student_dashboard")
 
     selected_date = request.GET.get("date") or str(date.today())
 
     students = Student.objects.all().order_by("id")
 
-    attendance_records = Attendance.objects.filter(
-        date=selected_date
-    )
+    attendance_records = Attendance.objects.filter(date=selected_date)
 
     attendance_map = {
         record.student_id: record.status
-        for record in attendance_records
-    }
+        for record in attendance_records}
 
     if request.method == "POST":
 
@@ -718,9 +703,7 @@ def attendance_page(request):
 
         for student in students:
 
-            status_value = request.POST.get(
-                f"status_{student.id}"
-            )
+            status_value = request.POST.get(f"status_{student.id}")
 
             if status_value in ["Present", "Absent"]:
 
@@ -729,34 +712,19 @@ def attendance_page(request):
                     date=selected_date,
                     defaults={
                         "status": status_value
-                    }
-                )
+                    } )
 
-        messages.success(
-            request,
-            "Attendance saved successfully."
-        )
+        messages.success(request,"Attendance saved successfully.")
 
-        return redirect(
-            f"/api/staff-attendance/?date={selected_date}"
-        )
+        return redirect(f"/api/staff-attendance/?date={selected_date}")
 
     # Add attendance status to each student
     for student in students:
 
         student.attendance_status = attendance_map.get(
-            student.id,
-            "NOT MARKED"
-        )
+student.id,"NOT MARKED")
 
-    return render(
-        request,
-        "students/attendance.html",
-        {
-            "students": students,
-            "selected_date": selected_date,
-        },
-    )
+    return render(request,"students/attendance.html",{"students": students, "selected_date": selected_date, },)
 @login_required
 def student_attendance(request):
 
@@ -766,33 +734,22 @@ def student_attendance(request):
     try:
         student = request.user.student_profile
     except Student.DoesNotExist:
-        messages.error(
-            request,
-            "No student profile is linked to this account."
-        )
+        messages.error(request,"No student profile is linked to this account.")
         logout(request)
         return redirect("web_login")
 
-    attendance_records = Attendance.objects.filter(
-        student=student
-    ).order_by("-date")
+    attendance_records = Attendance.objects.filter(student=student).order_by("-date")
 
     # Attendance calculations
     total_classes = attendance_records.count()
 
-    present_count = attendance_records.filter(
-        status="Present"
-    ).count()
+    present_count = attendance_records.filter(status="Present").count()
 
-    absent_count = attendance_records.filter(
-        status="Absent"
-    ).count()
+    absent_count = attendance_records.filter(status="Absent").count()
 
     if total_classes > 0:
         attendance_percentage = round(
-            (present_count / total_classes) * 100,
-            2
-        )
+            (present_count / total_classes) * 100, 2)
     else:
         attendance_percentage = 0
 
@@ -814,11 +771,8 @@ def create_staff(request):
 
     # Only superusers can create staff accounts
     if not request.user.is_superuser:
-        messages.error(
-            request,
-            "Only administrators can create staff accounts."
-        )
-        return redirect("dashboard")
+        messages.error(request,"Only administrators can create staff accounts.")
+        return redirect("web_dashboard")
 
     if request.method == "POST":
 
@@ -826,42 +780,20 @@ def create_staff(request):
         password = request.POST.get("password", "")
 
         if not username or not password:
-            messages.error(
-                request,
-                "Username and password are required."
-            )
-            return render(
-                request,
-                "students/create_staff.html"
-            )
+            messages.error(request,"Username and password are required.")
+            return render(request,"students/create_staff.html")
 
         if User.objects.filter(username=username).exists():
-            messages.error(
-                request,
-                "Username already exists."
-            )
-            return render(
-                request,
-                "students/create_staff.html"
-            )
+            messages.error(request,"Username already exists.")
+            return render(request,"students/create_staff.html")
 
-        user = User.objects.create_user(
-            username=username,
-            password=password
-        )
+        user = User.objects.create_user(username=username,password=password)
 
         user.is_staff = True
         user.save()
 
-        messages.success(
-            request,
-            f"Staff account '{username}' created successfully."
-        )
-
+        messages.success(request,f"Staff account '{username}' created successfully.")
         return redirect("web_dashboard")
 
-    return render(
-        request,
-        "students/create_staff.html"
-    )
+    return render(request, "students/create_staff.html")
 

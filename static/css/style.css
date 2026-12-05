@@ -110,3 +110,16 @@ main {
 
 }
 
+body {
+    background-image: url("/static/images/bg.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* Keep the navbar dark */
+.navbar {
+    background-color: #212529 !important;
+}
+
