@@ -20,6 +20,8 @@ from .forms import StudentForm
 from .models import Student, Department,StudentProfile,Course
 from .permissions import IsAdminOrReadOnly
 from .serializers import StudentSerializer, RegisterSerializer
+import logging
+logger = logging.getLogger(__name__)
 
 
 
@@ -42,28 +44,27 @@ def staff_login(request):
         username = request.POST.get("username")
         password = request.POST.get("password")
 
-        print("USERNAME:", username)
-        print("PASSWORD:", password)
+        try:
+            user = authenticate(
+                request,
+                username=username,
+                password=password
+            )
 
-        user = authenticate(
-            request,
-            username=username,
-            password=password
-        )
+            if user is not None and user.is_staff:
+                login(request, user)
+                return redirect("web_dashboard")
 
-        print("AUTHENTICATED USER:", user)
+            messages.error(
+                request,
+                "Invalid staff username or password."
+            )
 
-        if user is not None:
-            print("IS STAFF:", user.is_staff)
-            print("IS ACTIVE:", user.is_active)
+        except Exception:
+            logger.exception("Error during staff login")
+            messages.error(request, "Something went wrong. Please try again.")
 
-        if user is not None and user.is_staff:
-            login(request, user)
-            return redirect("web_dashboard")
-
-        messages.error(request, "Invalid staff username or password.")
-
-    return render( request,"students/staff_login.html")
+    return render(request, "students/staff_login.html")
 
 
 def student_login(request):
